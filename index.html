@@ -78,7 +78,7 @@ main{max-width:640px;margin:16px auto 40px;padding:0 14px}
   </div>
   <div class="grid">
     <div class="f full"><label for="type">نوع العقار <span class="req">*</span></label>
-      <select id="type"><option value="">اختر</option></select></div>
+      <input id="type" list="typelist" placeholder="اكتب نوع العقار، مثال: شقة، أرض، فيلا"><datalist id="typelist"></datalist></div>
     <div class="f"><label for="city">المدينة <span class="req">*</span></label>
       <select id="city"><option value="">اختر</option></select></div>
     <div class="f"><label for="hood">الحي</label><input id="hood" placeholder="مثال: الشاطئ"></div>
@@ -179,7 +179,7 @@ main{max-width:640px;margin:16px auto 40px;padding:0 14px}
 const $=id=>document.getElementById(id);
 const opts=(id,arr,first='—')=>$(id).innerHTML=(first?`<option value="">${first}</option>`:'')+arr.map(v=>`<option>${v}</option>`).join('');
 const types=['شقة','فيلا','دور','دوبلكس','أرض سكنية','أرض تجارية','عمارة','استراحة','مزرعة','محل تجاري','مكتب','مستودع','شاليه'];
-$('type').innerHTML='<option value="">اختر</option>'+types.map(v=>`<option>${v}</option>`).join('');
+$('typelist').innerHTML=types.map(v=>`<option value="${v}">`).join('');
 const cities=['جدة','مكة المكرمة','المدينة المنورة','الرياض','الدمام','الخبر','الطائف','أبها','خميس مشيط','تبوك','بريدة','حائل','جازان','نجران','ينبع','الأحساء'];
 $('city').innerHTML='<option value="">اختر</option>'+cities.map(v=>`<option>${v}</option>`).join('');
 opts('age',['جديد','أقل من سنة','1–5 سنوات','6–10 سنوات','11–20 سنة','أكثر من 20']);
