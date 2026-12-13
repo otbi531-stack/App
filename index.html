@@ -8,8 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--pt:#0f5257;--pt2:#0a3d41;--ac:#c9a24a;--bg:light-dark(#f2f5f5,#0c1516);--card:light-dark(#fff,#142224);--ink:light-dark(#152224,#e6eeee);--mut:light-dark(#5d6f71,#9db1b3);--ln:light-dark(#d5dfe0,#26393b);--fld:light-dark(#f8fbfb,#0f1c1e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--pt:#0f5257;--pt2:#0a3d41;--ac:#c9a24a;--bg:#f4eee3;--card:#fffdf8;--ink:#1f2a2b;--mut:#6b6458;--ln:#e5dccb;--fld:#faf6ee}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,8 +24,6 @@ main{max-width:640px;margin:16px auto 40px;padding:0 14px}
 .pcard{padding:12px 14px}.pcard h2{font-size:16px;margin-bottom:8px}.pcard textarea{min-height:64px!important;font-size:15px}.pcard .btns{margin-top:8px}.pcard .btn{min-height:42px;font-size:15px}.pcard .note{margin-top:4px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px #0001}
 .card h2{margin:0 0 12px;font-size:18px;color:var(--pt);display:flex;gap:8px;align-items:center}
-:root[data-theme=dark] .card h2{color:#6fc3c9}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card h2{color:#6fc3c9}}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;background:var(--fld);border:1px solid var(--ln);border-radius:14px;padding:5px;margin-bottom:12px}
 .seg label{position:relative}
 .seg input{position:absolute;opacity:0;inset:0}
@@ -120,8 +117,6 @@ main{max-width:640px;margin:16px auto 40px;padding:0 14px}
 
 <style>
 .prev{white-space:pre-wrap;background:#e8f1f2;color:#0f2a2c;border-radius:14px 14px 4px 14px;padding:14px;font-size:15px;line-height:1.7;border:1px solid #c3d9db;max-height:340px;overflow:auto}
-:root[data-theme=dark] .prev{background:#12292b;color:#dcecee;border-color:#24474a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .prev{background:#12292b;color:#dcecee;border-color:#24474a}}
 .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font:inherit;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer}
 .wa{background:var(--pt);color:#fff}.cp{background:var(--fld);color:var(--ink);border:1px solid var(--ln)}
