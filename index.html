@@ -99,7 +99,6 @@ main{max-width:640px;margin:16px auto 40px;padding:0 14px}
   <div class="grid">
     <div class="f full"><label for="desc">الوصف</label><textarea id="desc" placeholder="اكتب وصفاً مختصراً للعقار أو الطلب"></textarea></div>
     <div class="f full"><label for="map">رابط الموقع (خرائط جوجل)</label><input id="map" type="url" dir="ltr" placeholder="https://maps.app.goo.gl/..."></div>
-    <div class="f full"><label for="vid">رابط الفيديو (يوتيوب / تيك توك)</label><input id="vid" type="url" dir="ltr" placeholder="https://"></div>
   </div>
 </section>
 
@@ -127,7 +126,6 @@ main{max-width:640px;margin:16px auto 40px;padding:0 14px}
 <main style="margin-top:0">
 <section class="card">
   <h2>معاينة الرسالة</h2>
-  <div class="f" style="margin-bottom:10px"><label for="to">إرسال إلى رقم (اختياري — اتركه فارغاً لتختار مجموعة أو جهة)</label><input id="to" inputmode="tel" dir="ltr" placeholder="9665xxxxxxxx"></div>
   <div class="prev" id="prev"></div>
   <p id="err"></p>
   <div class="btns">
@@ -199,9 +197,8 @@ function build(){
   ];
   rows.forEach(([k,v])=>v&&L.push(`${k}: ${v}`));
   if(val('desc')){L.push('');L.push('📝 '+val('desc'))}
-  if(val('map')||val('vid'))L.push('');
+  if(val('map'))L.push('');
   if(val('map'))L.push('🗺 الموقع على الخريطة: '+val('map'));
-  if(val('vid'))L.push('🎬 فيديو: '+val('vid'));
   L.push('');L.push('━━━━━━━━━━');
   L.push(`👤 ${val('name')||'—'} (${val('role')})`);
   if(val('phone'))L.push('📞 '+val('phone'));
@@ -217,8 +214,7 @@ function update(){
   const t=build();$('prev').textContent=t;
   const m=missing();const wa=$('wa');
   $('err').textContent=m.length?'أكمل: '+m.join('، '):'';
-  let to=val('to').replace(/\D/g,'');if(to.startsWith('05'))to='966'+to.slice(1);
-  wa.href=`https://wa.me/${to}?text=${encodeURIComponent(t)}`;
+  wa.href=`https://wa.me/?text=${encodeURIComponent(t)}`;
   wa.setAttribute('aria-disabled',m.length?'true':'false');
   try{localStorage.setItem('wasata-adv',JSON.stringify({name:val('name'),phone:val('phone'),fal:val('fal'),role:val('role')}))}catch(e){}
 }
@@ -242,7 +238,7 @@ function fill(){
   if(/شراء|للشراء/.test(t)){setRadio('purpose','شراء');c++}else if(/استثمار/.test(t)){setRadio('purpose','استثمار');c++}else if(/بيع/.test(t)){setRadio('purpose','بيع');c++}
   c+=pick('type',types,t);c+=pick('city',cities,t);
   let m;
-  if(m=raw.match(/حي\s+([^\s،,.\n]+(?:\s+[^\s،,.\n\d]+)?)/)){$('hood').value=m[1].replace(/\s+(المساحه|المساحة|مساحه|مساحة|السعر|بسعر|شارع)$/,'');c++}
+  if(m=raw.match(/حي\s*[:：]?\s+([^\s،,.\n:]+(?:\s+[^\s،,.\n\d:]+)?)/)){$('hood').value=m[1].replace(/\s+(المساحه|المساحة|مساحه|مساحة|السعر|بسعر|شارع)$/,'');c++}
   if(m=t.match(/مساحه[^\d]{0,12}([\d,،.]+)/)||t.match(/([\d,،.]+)\s*(م2|م²|متر|م(?![\u0600-\u06FF]))/)){$('area').value=num(m[1]);c++}
   if(m=t.match(/(?:السعر|سعر|بسعر|المطلوب)[^\d]{0,12}([\d,،.]+\s*(?:الف|مليون)?)/)){let p=num(m[1]);if(/مليون/.test(m[1]))p=String(parseFloat(p)*1e6);else if(/الف/.test(m[1]))p=String(parseFloat(p)*1e3);$('price').value=p;c++}
   else if(/سوم/.test(t)){$('price').value='على السوم';c++}
@@ -252,14 +248,17 @@ function fill(){
   if(m=t.match(/(?:\+?966|0)5\d{8}/)){$('phone').value=m[0].replace('+','');c++}
   if(m=t.match(/فال[^\d]{0,10}(\d{6,})/)){$('fal').value=m[1];c++}
   const urls=raw.match(/https?:\/\/\S+/g)||[];
-  urls.forEach(u=>{if(/maps|goo\.gl|google\.[a-z.]+\/maps/.test(u)){$('map').value=u;c++}else if(/youtu|tiktok|instagram|snapchat/.test(u)){$('vid').value=u;c++}});
+  urls.forEach(u=>{if(/maps|goo\.gl|google\.[a-z.]+\/maps/.test(u)){$('map').value=u;c++}});
   const role=['مباشر المالك','مباشر المشتري','وسيط عقاري','وكيل','مالك'].find(r=>t.includes(norm(r)));if(role){$('role').value=role;c++}
-  if(!val('desc'))$('desc').value=raw.replace(/https?:\/\/\S+/g,'').trim().slice(0,400);
+  const fieldRx=[/عرض|طلب|مطلوب|للبيع|بيع|شراء|استثمار/,/حي[\s:]/,/مساحه|م2|م²|متر/,/سعر|سوم|ريال|الف|مليون/,/شارع/,/واجه|شمال|جنوب|شرق|غرب|زاويه/,/عمر|جديد/,/(?:\+?966|0)5\d{8}/,/فال/,/https?:\/\//,/وسيط|مالك|وكيل|مباشر|تواصل|جوال|واتس/,
+    new RegExp(types.map(norm).join('|')),new RegExp(cities.map(norm).join('|'))];
+  const rest=raw.split(/\n|،|؛|,(?!\d)|\s[-–]\s|\.(?!\d)/).map(s=>s.trim()).filter(s=>s&&!fieldRx.some(r=>r.test(norm(s))));
+  if(rest.length){$('desc').value=rest.join('، ');c++}
   $('fillmsg').textContent=c?`تمت تعبئة ${c} حقل — راجعها وعدّل ما يلزم.`:'ما قدرت أتعرّف على حقول، عبّئها يدوياً.';
   update();
 }
 $('fill').addEventListener('click',fill);
-$('clr').addEventListener('click',()=>{['hood','area','price','street','desc','map','vid','paste'].forEach(k=>$(k).value='');['type','city','age','face'].forEach(k=>$(k).value='');$('fillmsg').textContent='تم مسح الحقول.';update()});
+$('clr').addEventListener('click',()=>{['hood','area','price','street','desc','map','paste'].forEach(k=>$(k).value='');['type','city','age','face'].forEach(k=>$(k).value='');$('fillmsg').textContent='تم مسح الحقول.';update()});
 update();
 }
 </script>
