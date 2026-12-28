@@ -64,6 +64,7 @@ main{max-width:640px;margin:16px auto 40px;padding:0 14px}
 <form id="frm" novalidate>
 <section class="card">
   <h2>نوع الإعلان</h2>
+  <div class="f" style="margin-bottom:12px"><label for="adno">رقم الإعلان</label><input id="adno" readonly placeholder="يطلع بعد كتابة الجوال" style="font-weight:800"><p class="note" id="nomsg">حرف A، ثم آخر 4 أرقام من جوالك، ثم تسلسل إعلاناتك.</p></div>
   <div class="seg">
     <label><input type="radio" name="kind" value="عرض" checked><span>عرض</span></label>
     <label><input type="radio" name="kind" value="طلب"><span>طلب</span></label>
@@ -182,10 +183,20 @@ const val=id=>$(id).value.trim();
 const radio=nm=>document.querySelector(`input[name=${nm}]:checked`).value;
 const money=s=>/^\d+$/.test(s.replace(/,/g,''))?Number(s.replace(/,/g,'')).toLocaleString('en-US')+' ريال':s;
 
+// رقم الإعلان: آخر 4 أرقام من جوال المعلن ثم تسلسل إعلاناته، حتى ما تتكرر الأرقام بين الأعضاء
+let seq=1,used=false;
+const NOTE='حرف A، ثم آخر 4 أرقام من جوالك، ثم تسلسل إعلاناتك.';
+const adNo=()=>{const p=val('phone').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');return p.length<9?'':'A'+p.slice(-4)+'/'+String(seq).padStart(2,'0')};
+const saveNo=()=>{try{localStorage.setItem('wasata-no',JSON.stringify({seq,used}))}catch(e){}};
+const nextNo=()=>{if(!used)return;used=false;seq++;$('nomsg').textContent=NOTE;saveNo()};
+const markUsed=()=>{used=true;$('nomsg').textContent='انرسل بهذا الرقم. لإعلان جديد اضغط «مسح الحقول» ويجيك الرقم اللي بعده.';saveNo()};
+try{const o=JSON.parse(localStorage.getItem('wasata-no')||'{}');seq=Math.max(1,parseInt(o.seq)||1);used=!!o.used}catch(e){}
+nextNo();
 function build(){
   const kind=radio('kind'),pur=radio('purpose');
   const L=[];
   L.push(`🏠 *${kind} ${val('type')||'عقار'} لل${pur}* — وسطاء المملكة`);
+  if(adNo())L.push(`🔢 رقم ال${kind}: ${adNo()}`);
   L.push('');
   const loc=[val('city'),val('hood')&&('حي '+val('hood'))].filter(Boolean).join(' – ');
   const rows=[
@@ -211,6 +222,7 @@ function missing(){
   return m;
 }
 function update(){
+  $('adno').value=adNo();
   const t=build();$('prev').textContent=t;
   const m=missing();const wa=$('wa');
   $('err').textContent=m.length?'أكمل: '+m.join('، '):'';
@@ -219,10 +231,11 @@ function update(){
   try{localStorage.setItem('wasata-adv',JSON.stringify({name:val('name'),phone:val('phone'),fal:val('fal'),role:val('role')}))}catch(e){}
 }
 try{const s=JSON.parse(localStorage.getItem('wasata-adv')||'{}');['name','phone','fal','role'].forEach(k=>{if(s[k])$(k).value=s[k]})}catch(e){}if(!$('role').value)$('role').selectedIndex=0;
+$('wa').addEventListener('click',markUsed);
 document.addEventListener('input',update);document.addEventListener('change',update);
 $('frm').addEventListener('submit',e=>e.preventDefault());
 $('cp').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(build());$('cp').textContent='تم النسخ ✓'}
+  try{await navigator.clipboard.writeText(build());if(!missing().length)markUsed();$('cp').textContent='تم النسخ ✓'}
   catch(e){const r=document.createRange();r.selectNodeContents($('prev'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cp').textContent='حدّد النص وانسخه'}
   setTimeout(()=>$('cp').textContent='نسخ النص',1800);
 });
@@ -233,7 +246,7 @@ const pick=(id,list,t)=>{const hit=[...list].sort((a,b)=>b.length-a.length).find
 const num=s=>s.replace(/[,،\s]/g,'');
 function fill(){
   const raw=$('paste').value;if(!raw.trim()){$('fillmsg').textContent='الصق النص أولاً.';return}
-  const t=norm(raw);let c=0;
+  nextNo();const t=norm(raw);let c=0;
   if(/طلب|مطلوب|ابغى|ابحث/.test(t)){setRadio('kind','طلب');c++}else if(/عرض|للبيع|متاح/.test(t)){setRadio('kind','عرض');c++}
   if(/شراء|للشراء/.test(t)){setRadio('purpose','شراء');c++}else if(/استثمار/.test(t)){setRadio('purpose','استثمار');c++}else if(/بيع/.test(t)){setRadio('purpose','بيع');c++}
   c+=pick('type',types,t);c+=pick('city',cities,t);
@@ -258,7 +271,7 @@ function fill(){
   update();
 }
 $('fill').addEventListener('click',fill);
-$('clr').addEventListener('click',()=>{['hood','area','price','street','desc','map','paste'].forEach(k=>$(k).value='');['type','city','age','face'].forEach(k=>$(k).value='');$('fillmsg').textContent='تم مسح الحقول.';update()});
+$('clr').addEventListener('click',()=>{nextNo();['hood','area','price','street','desc','map','paste'].forEach(k=>$(k).value='');['type','city','age','face'].forEach(k=>$(k).value='');$('fillmsg').textContent='تم مسح الحقول.';update()});
 update();
 }
 </script>
@@ -302,7 +315,7 @@ function draw(T){
   const i=Math.min(Math.floor(T/SL),SC-1),t=(T-i*SL)/SL,a=ease(t*3),out=t>.88?1-(t-.88)/.12:1,A=a*out,dy=(1-a)*60;
   x.save();x.textAlign='center';x.direction='rtl';x.textBaseline='alphabetic';bg(i,t);
   const loc=[v('city'),v('hood')&&'حي '+v('hood')].filter(Boolean).join(' – ');
-  if(i===0){logo(W/2,400+dy,340,A);text('وسطاء المملكة',660+dy,76,'#fff',800,A);text('منصة العروض والطلبات العقارية',735+dy,34,'#cfe3e4',500,A);pill(kind()==='طلب'?'طلب جديد':'عرض جديد',890+dy,A)}
+  if(i===0){logo(W/2,400+dy,340,A);text('وسطاء المملكة',660+dy,76,'#fff',800,A);text('منصة العروض والطلبات العقارية',735+dy,34,'#cfe3e4',500,A);pill(kind()==='طلب'?'طلب جديد':'عرض جديد',890+dy,A);if(v('adno'))text('رقم '+v('adno'),1010+dy,46,'#fff',800,A)}
   if(i===1){pill(`${kind()} لل${pur()}`,380+dy,A);const h=text(v('type')||'عقار',560+dy,110,'#fff',800,A);if(loc)text('📍 '+loc,560+h+40+dy,48,AC,700,A)}
   if(i===2){let y=330+dy;text('التفاصيل',260+dy,56,AC,800,A);y+=stat('المساحة',v('area')&&v('area')+' م²',y,A);y+=stat('السعر',v('price')&&money(v('price')),y,A);y+=stat('عرض الشارع',v('street')&&v('street')+' م',y,A)}
   if(i===3){let y=330+dy;const has=v('age')||v('face');if(has){text('مواصفات',260+dy,56,AC,800,A);y+=stat('الواجهة',v('face'),y,A);y+=stat('عمر العقار',v('age'),y,A)}
